@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medical Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -11,63 +14,116 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --primary: #1d4ed8;
-    --primary-light: #eff6ff;
-    --primary-hover: #1e40af;
-    --success: #16a34a;
-    --success-light: #f0fdf4;
-    --warning: #d97706;
-    --warning-light: #fffbeb;
-    --danger: #dc2626;
-    --danger-light: #fef2f2;
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-900: #111827;
-    --sidebar-width: 220px;
-    --font: 'Segoe UI', system-ui, sans-serif;
+    /* Material 3 tonal palette from a teal seed, mapped onto the app's existing token names */
+    --primary: #006a6a;
+    --primary-light: #cce8e7;
+    --primary-hover: #004f4f;
+    --on-primary: #ffffff;
+    --success: #1b6d3a;
+    --success-light: #d2f3da;
+    --on-success: #ffffff;
+    --warning: #8b5000;
+    --warning-light: #ffdcbe;
+    --danger: #ba1a1a;
+    --danger-light: #ffdad6;
+    --on-danger: #ffffff;
+    --gray-50: #e3e9e8;
+    --gray-100: #dae1e0;
+    --gray-200: #cdd6d5;
+    --gray-300: #bec9c8;
+    --gray-400: #899392;
+    --gray-500: #586261;
+    --gray-600: #47514f;
+    --gray-700: #3f4948;
+    --gray-900: #161d1d;
+    --sidebar-width: 240px;
+    --font: 'Roboto Flex', 'Segoe UI', system-ui, sans-serif;
     /* theme tokens */
-    --body-bg: #f3f4f6;
-    --card-bg: #ffffff;
-    --input-bg: #ffffff;
-    --border-color: #e5e7eb;
-    --sidebar-bg: #1e2a3a;
-    --sidebar-hover: #263446;
-    --sidebar-active: #1d3a5f;
+    --body-bg: #f4fbfa;
+    --card-bg: #e9efee;
+    --input-bg: #f4fbfa;
+    --border-color: #cdd6d5;
+    --sidebar-bg: #e9efee;
+    --sidebar-hover: #dae1e0;
+    --sidebar-active: #cce8e7;
+    /* extra Material 3 roles */
+    --m3-primary-container: #9cf1f0;
+    --m3-on-primary-container: #002020;
+    --m3-secondary-container: #cce8e7;
+    --m3-on-secondary-container: #051f1f;
+    --m3-tertiary-container: #d3e4ff;
+    --m3-on-tertiary-container: #041c35;
+    --m3-surface-high: #dde4e3;
+    --inverse-surface: #2b3231;
+    --inverse-on-surface: #ecf2f1;
+    --lp-left: #8fdedc;
+    --chart-grid: rgba(22,29,29,0.08);
+    --chart-fill: rgba(0,106,106,0.12);
+    --notice-blue-text: #0f3534;
+    --notice-green-text: #0a3a1c;
+    --notice-yellow-text: #4a2a00;
+    --notice-red-text: #5f0b0b;
+    /* one color per person, shared by badges and charts */
+    --p-erik: #0f7c7b;     --p-erik-bg: #cdeceb;     --p-erik-fg: #00403f;
+    --p-wendy: #7e57c2;    --p-wendy-bg: #ece2fb;    --p-wendy-fg: #3f2a6b;
+    --p-david: #3a6ea5;    --p-david-bg: #d6e4f7;    --p-david-fg: #173a63;
+    --p-coraline: #c0563c; --p-coraline-bg: #fbe0d8; --p-coraline-fg: #6a2412;
+    /* motion */
+    --spring: cubic-bezier(.2, 1.25, .3, 1);
+    --spring-fast: cubic-bezier(.3, 1.6, .5, 1);
+    --ease: cubic-bezier(.2, 0, 0, 1);
   }
 
   /* ── Dark mode ── */
   body.dark {
-    --primary: #3b82f6;
-    --primary-light: #1e3a5f;
-    --primary-hover: #60a5fa;
-    --success: #4ade80;
-    --success-light: #14532d;
-    --warning: #fbbf24;
-    --warning-light: #451a03;
-    --danger: #f87171;
-    --danger-light: #450a0a;
-    --gray-50: #1e2432;
-    --gray-100: #252d3d;
-    --gray-200: #2d3748;
-    --gray-300: #4a5568;
-    --gray-400: #8b9ab0;
-    --gray-500: #94a3b8;
-    --gray-600: #b6c2d2;
-    --gray-700: #cbd5e1;
-    --gray-900: #f1f5f9;
-    --body-bg: #141b27;
-    --card-bg: #1a2234;
-    --input-bg: #1e2a3a;
-    --border-color: #2d3748;
-    --sidebar-bg: #0d1526;
-    --sidebar-hover: #1a2234;
-    --sidebar-active: #1e3a5f;
+    --primary: #80d5d4;
+    --primary-light: #1f3a3a;
+    --primary-hover: #9cf1f0;
+    --on-primary: #003737;
+    --success: #7dd99a;
+    --success-light: #0f3a20;
+    --on-success: #00391a;
+    --warning: #ffb870;
+    --warning-light: #4a2800;
+    --danger: #ffb4ab;
+    --danger-light: #5c1313;
+    --on-danger: #690005;
+    --gray-50: #252b2b;
+    --gray-100: #2f3636;
+    --gray-200: #3a4241;
+    --gray-300: #4f5958;
+    --gray-400: #899392;
+    --gray-500: #a3adac;
+    --gray-600: #b4bfbe;
+    --gray-700: #c7d1d0;
+    --gray-900: #dde4e3;
+    --body-bg: #0e1515;
+    --card-bg: #1a2121;
+    --input-bg: #141b1b;
+    --border-color: #3f4948;
+    --sidebar-bg: #161d1d;
+    --sidebar-hover: #252b2b;
+    --sidebar-active: #324b4b;
+    --m3-primary-container: #004f4f;
+    --m3-on-primary-container: #9cf1f0;
+    --m3-secondary-container: #324b4b;
+    --m3-on-secondary-container: #cce8e7;
+    --m3-tertiary-container: #334863;
+    --m3-on-tertiary-container: #d3e4ff;
+    --m3-surface-high: #252b2b;
+    --inverse-surface: #dde4e3;
+    --inverse-on-surface: #2b3231;
+    --lp-left: #2c6766;
+    --chart-grid: rgba(221,228,227,0.08);
+    --chart-fill: rgba(128,213,212,0.14);
+    --notice-blue-text: #cce8e7;
+    --notice-green-text: #c4f0d0;
+    --notice-yellow-text: #ffdcbe;
+    --notice-red-text: #ffdad6;
+    --p-erik: #6fd6d3;     --p-erik-bg: #164a49;     --p-erik-fg: #a7f0ed;
+    --p-wendy: #cbb6f5;    --p-wendy-bg: #3c2f5c;    --p-wendy-fg: #e4d7ff;
+    --p-david: #a6c8ff;    --p-david-bg: #1d3756;    --p-david-fg: #d3e4ff;
+    --p-coraline: #ffb59e; --p-coraline-bg: #5a2a1e; --p-coraline-fg: #ffdbd0;
   }
 
   body {
@@ -741,6 +797,161 @@
   body.dark .notice-yellow { color: #fde68a; }
   body.dark .notice-red    { color: #fecaca; }
   body.dark .notice a { color: inherit; text-decoration: underline; }
+
+  /* ══════════ Material 3 Expressive, stage 1: color, shape, type ══════════ */
+  body { -webkit-font-smoothing: antialiased; }
+  .amount, .value, .check-amount, .calc-value, .running-balance, .v, .pb-total { font-feature-settings: "tnum"; }
+
+  /* Type */
+  .page-header h1 { font-size: 30px; font-weight: 720; letter-spacing: -0.4px; font-variation-settings: "opsz" 48; }
+  .page-header p { font-size: 14px; }
+  .card-title { font-size: 15px; font-weight: 680; color: var(--gray-900); }
+  .card-title .licon svg { color: var(--primary); }
+  .stat-card .label { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+  .stat-card .value { font-size: 32px; font-weight: 760; letter-spacing: -0.8px; line-height: 1.1; font-variation-settings: "opsz" 72; }
+  .stat-card .sub { font-size: 12.5px; }
+  .modal h2 { font-size: 22px; font-weight: 720; letter-spacing: -0.2px; }
+  .payment-card h3 { font-size: 16px; font-weight: 680; color: var(--gray-900); }
+  label { font-weight: 650; }
+
+  /* Surfaces: tinted, borderless, rounder */
+  .card, .payment-card { border: none; border-radius: 28px; padding: 22px 24px; }
+  .stat-card { border: none; border-radius: 24px; padding: 18px 20px 20px; }
+  .stat-card.stat-link { transition: border-radius .45s var(--spring-fast), transform .3s var(--spring-fast), box-shadow .2s var(--ease); }
+  .stat-card.stat-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .stat-card.stat-link:active { border-radius: 14px; transform: scale(.98); }
+
+  /* Dashboard cards each get their own tonal container */
+  #dashStats .stat-card .label, #dashStats .stat-card .sub, #dashStats .stat-card .sub a { color: inherit; opacity: .85; }
+  #dashStats .stat-card .value.blue { color: inherit; }
+  #dashStats .stat-card:nth-child(1) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 32px; }
+  #dashStats .stat-card:nth-child(2) { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  #dashStats .stat-card:nth-child(3) { background: var(--m3-surface-high); color: var(--gray-900); }
+  #dashStats .stat-card:nth-child(4) { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); border-radius: 24px 24px 24px 8px; }
+  #dashStats .stat-card:nth-child(1) .value { font-size: 40px; letter-spacing: -1.2px; font-variation-settings: "opsz" 144; }
+
+  /* Check hero on the payment page */
+  .check-display { background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 32px; padding: 28px 32px; }
+  .check-display .check-label { opacity: .85; font-weight: 650; }
+  .check-display .check-amount { font-size: 60px; font-weight: 780; letter-spacing: -1.6px; line-height: 1.05; font-variation-settings: "opsz" 144; }
+  .check-display .check-sub { opacity: .9; }
+
+  /* Buttons: pills that squish when pressed */
+  .btn {
+    min-height: 40px; padding: 0 20px; border-radius: 20px; font-weight: 650; font-size: 14px; justify-content: center;
+    transition: border-radius .4s var(--spring-fast), transform .25s var(--spring-fast), background .15s var(--ease), filter .15s;
+  }
+  .btn:active { border-radius: 10px; transform: scale(.97); }
+  .btn-sm { min-height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; }
+  .btn-sm:active { border-radius: 9px; }
+  .btn-primary { color: var(--on-primary); }
+  .btn-success { color: var(--on-success); }
+  .btn-success:hover { background: var(--success); filter: brightness(.92); }
+  .btn-danger { color: var(--on-danger); }
+  .btn-danger:hover { background: var(--danger); filter: brightness(.92); }
+  .btn-outline { background: transparent; border: 1px solid var(--gray-400); color: var(--primary); }
+  .btn-outline:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+  td .actions button { border-radius: 16px; transition: background .15s, border-radius .35s var(--spring-fast); }
+  td .actions button:active { border-radius: 8px; }
+
+  /* Fields */
+  input, select, textarea { border-radius: 12px; border-color: var(--gray-400); font-size: 14.5px; padding: 10px 12px; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), select { min-height: 44px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .filter-bar select, .filter-bar input { border-radius: 10px; min-height: 36px; border-color: var(--gray-300); }
+  @keyframes flashField { 0% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 55%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+  /* Person picker: connected button group */
+  .person-pills { gap: 3px; flex-wrap: nowrap; }
+  .person-pills button {
+    border: none; border-radius: 10px; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container);
+    transition: border-radius .45s var(--spring-fast), background .2s var(--ease), color .2s var(--ease), transform .25s var(--spring-fast);
+  }
+  .person-pills button:first-child { border-radius: 24px 10px 10px 24px; }
+  .person-pills button:last-child { border-radius: 10px 24px 24px 10px; }
+  .person-pills button:active { transform: scale(.96); }
+  .person-pills button small { color: inherit; opacity: .8; }
+  .person-pills button[aria-checked="true"] { background: var(--primary); color: var(--on-primary); border-radius: 24px; box-shadow: none; }
+  .person-pills button[aria-checked="true"] small { color: inherit; }
+
+  /* Modals */
+  .modal-bg { background: rgba(0,0,0,0.4); }
+  .modal { border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .modal-footer { border-top-color: var(--gray-200); }
+
+  /* Notices: tonal blocks, no stripe */
+  .notice { border-radius: 16px; border-left: none; padding: 14px 18px; font-size: 13.5px; }
+  .notice-blue, body.dark .notice-blue { color: var(--notice-blue-text); }
+  .notice-green, body.dark .notice-green { color: var(--notice-green-text); }
+  .notice-yellow, body.dark .notice-yellow { color: var(--notice-yellow-text); }
+  .notice-red, body.dark .notice-red { color: var(--notice-red-text); }
+  .person-banner, body.dark .person-banner { border: none; border-radius: 20px; background: var(--primary-light); color: var(--primary); }
+  body.dark .person-banner .pb-sub { color: var(--gray-500); }
+
+  /* Tables */
+  thead th { background: transparent; color: var(--gray-600); border-bottom-color: var(--gray-300); }
+  tbody tr { border-bottom-color: var(--gray-200); }
+  tbody tr:hover { background: var(--gray-50); }
+  tfoot td, body.dark tfoot td { background: transparent; border-top-color: var(--gray-300); }
+  .section-divider, body.dark .section-divider { border-color: var(--gray-200); }
+
+  /* Badges: one color per person, shared with the charts */
+  .badge { border-radius: 8px; padding: 3px 9px; }
+  .badge-erik, body.dark .badge-erik { background: var(--p-erik-bg); color: var(--p-erik-fg); }
+  .badge-wendy, body.dark .badge-wendy { background: var(--p-wendy-bg); color: var(--p-wendy-fg); }
+  .badge-david, body.dark .badge-david { background: var(--p-david-bg); color: var(--p-david-fg); }
+  .badge-coraline, body.dark .badge-coraline { background: var(--p-coraline-bg); color: var(--p-coraline-fg); }
+  .badge-self, body.dark .badge-self { background: var(--gray-50); color: var(--gray-700); }
+  .tooltip-tag, body.dark .tooltip-tag { border-radius: 6px; background: var(--gray-50); color: var(--gray-600); }
+
+  /* LPFSA bar */
+  .lp-bar { height: 14px; border-radius: 7px; background: var(--gray-100); gap: 0; }
+  .lp-legend .v { font-size: 22px; font-weight: 740; letter-spacing: -0.3px; }
+  .lp-legend .dot { border-radius: 4px; }
+
+  /* Sidebar: light navigation drawer with pill highlights */
+  #sidebar { background: var(--sidebar-bg); color: var(--gray-700); }
+  #sidebar .logo { border-bottom: none; padding: 22px 16px 10px 28px; align-items: center; }
+  #sidebar .logo h2 { font-size: 18px; font-weight: 740; color: var(--gray-900); letter-spacing: -0.2px; }
+  #sidebar .sidebar-section { color: var(--gray-500); padding: 16px 28px 6px; font-size: 11px; }
+  #sidebar nav a {
+    margin: 2px 12px; padding: 0 16px; min-height: 48px; border-radius: 24px; border-left: none;
+    color: var(--gray-700); font-size: 14px; font-weight: 550;
+    transition: background .2s var(--ease), border-radius .4s var(--spring-fast);
+  }
+  #sidebar nav a:hover { background: var(--sidebar-hover); color: var(--gray-900); }
+  #sidebar nav a:active { border-radius: 12px; }
+  #sidebar nav a.active { background: var(--sidebar-active); color: var(--m3-on-secondary-container); border-left-color: transparent; font-weight: 680; }
+  #sidebar .sync-status { padding: 8px 28px 12px; }
+  #sidebar .add-btn {
+    background: var(--primary); color: var(--on-primary); min-height: 56px; border-radius: 18px; font-size: 15px; font-weight: 680;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15); transition: border-radius .4s var(--spring-fast), transform .25s var(--spring-fast), filter .15s;
+  }
+  #sidebar .add-btn:hover { background: var(--primary); filter: brightness(1.08); }
+  #sidebar .add-btn:active { border-radius: 28px; transform: scale(.96); }
+  .theme-toggle { border: none; border-radius: 20px; width: 40px; height: 40px; justify-content: center; color: var(--gray-700); }
+  .theme-toggle:hover { background: var(--sidebar-hover); color: var(--gray-900); }
+
+  /* Phone top bar */
+  .mobile-topbar { background: var(--sidebar-bg); color: var(--gray-900); box-shadow: none; height: 56px; }
+  .mobile-topbar .hamburger, .mobile-topbar .mob-theme-btn { color: var(--gray-700); border-radius: 20px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+  .mobile-topbar .title { font-size: 16px; font-weight: 700; }
+
+  @media (max-width: 700px) {
+    #main { padding-top: 72px; }
+    .page-header h1 { font-size: 26px; }
+    .card, .payment-card { border-radius: 24px; padding: 18px; }
+    .stat-card { border-radius: 20px; padding: 14px 16px 16px; }
+    .stat-card .value { font-size: 26px; }
+    #dashStats .stat-card:nth-child(1) { grid-column: 1 / -1; border-radius: 28px; padding: 18px 20px 20px; }
+    #dashStats .stat-card:nth-child(1) .value { font-size: 40px; }
+    .check-display { border-radius: 28px; padding: 22px; }
+    .check-display .check-amount { font-size: 44px; }
+    .modal { border-radius: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -790,7 +1001,7 @@
     </a>
   </nav>
   <button class="sidebar-close" onclick="closeSidebar()"
-    style="background:none;border:none;color:#94a3b8;font-size:12px;padding:8px 16px;cursor:pointer;text-align:left;">
+    style="background:none;border:none;color:var(--gray-500);font-size:12px;padding:8px 28px;cursor:pointer;text-align:left;">
     <i data-lucide="x" class="licon" style="width:14px;height:14px"></i> Close menu
   </button>
   <button class="sync-status" id="syncStatus" onclick="onSyncTap()" style="cursor:pointer" aria-live="polite"><i data-lucide="circle" class="licon" style="width:13px;height:13px"></i> Not signed in</button>
@@ -841,7 +1052,7 @@
           Cumulative Spending <span id="trendYearLabel" style="font-size:11px;font-weight:400;color:var(--gray-500)"></span>
         </div>
         <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--gray-500)">
-          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:3px;background:#10b981;border-radius:2px"></span>This year</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:3px;background:var(--primary);border-radius:2px"></span>This year</span>
           <span id="trendPrevLegend" style="display:none;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:2px;background:var(--gray-300);border-radius:2px;border-top:2px dashed var(--gray-300)"></span><span id="trendPrevLabel">Prior year</span></span>
         </div>
       </div>
@@ -1863,12 +2074,12 @@ function setSyncStatus(status, msg) {
   syncState = status;
   const n = PENDING.length, ch = `change${n > 1 ? 's' : ''}`;
   let icon, text, color;
-  if (status === 'syncing')       { icon = 'refresh-cw';   text = 'Saving…';                                  color = '#94a3b8'; }
-  else if (status === 'synced')   { icon = 'check-circle'; text = `Saved ${lastSyncTime()}`;                  color = '#4ade80'; }
-  else if (status === 'expiring') { icon = 'clock';        text = 'Sign-in ends soon — tap to stay signed in'; color = '#fbbf24'; }
-  else if (status === 'error')    { icon = 'x-circle';     text = n ? `${n} ${ch} not saved — tap for details` : "Couldn't sync — tap for details"; color = '#f87171'; }
-  else if (n)                     { icon = 'cloud-off';    text = `${n} ${ch} not saved — tap to reconnect`;  color = '#fbbf24'; }
-  else                            { icon = 'log-in';       text = 'Not signed in — tap to sign in';           color = '#94a3b8'; }
+  if (status === 'syncing')       { icon = 'refresh-cw';   text = 'Saving…';                                  color = 'var(--gray-500)'; }
+  else if (status === 'synced')   { icon = 'check-circle'; text = `Saved ${lastSyncTime()}`;                  color = 'var(--success)'; }
+  else if (status === 'expiring') { icon = 'clock';        text = 'Sign-in ends soon — tap to stay signed in'; color = 'var(--warning)'; }
+  else if (status === 'error')    { icon = 'x-circle';     text = n ? `${n} ${ch} not saved — tap for details` : "Couldn't sync — tap for details"; color = 'var(--danger)'; }
+  else if (n)                     { icon = 'cloud-off';    text = `${n} ${ch} not saved — tap to reconnect`;  color = 'var(--warning)'; }
+  else                            { icon = 'log-in';       text = 'Not signed in — tap to sign in';           color = 'var(--gray-500)'; }
   ['syncStatus', 'mobSync'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -2288,9 +2499,11 @@ let _chartTrend    = null;
 function renderDashboardCharts() {
   if (typeof Chart === 'undefined') return; // CDN not loaded yet
 
-  const isDark    = document.body.classList.contains('dark');
-  const textColor = isDark ? '#cbd5e1' : '#475569';
-  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+  const css      = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+  const textColor = css('--gray-600');
+  const gridColor = css('--chart-grid');
+  const cardBg    = css('--card-bg');
+  Chart.defaults.font.family = css('--font') || 'system-ui';
   const dysel2   = document.getElementById('dashFilterYear');
   const thisYear = dysel2?.value || String(new Date().getFullYear());
 
@@ -2298,7 +2511,7 @@ function renderDashboardCharts() {
 
   // ── Chart 1: Spending by Person (current year) ──
   const people   = ['Erik','Wendy','David','Coraline'];
-  const colors   = ['#3b82f6','#a855f7','#10b981','#f59e0b'];
+  const colors   = people.map(p => css('--p-' + p.toLowerCase()));  // same color as the person's badge
   const byPerson = people.map(p => yearExp.filter(e => e.person === p).reduce((s,e) => s + e.amount, 0));
 
   const ctx1 = document.getElementById('chartByPerson');
@@ -2308,13 +2521,13 @@ function renderDashboardCharts() {
       type: 'doughnut',
       data: {
         labels: people,
-        datasets: [{ data: byPerson, backgroundColor: colors, borderWidth: 2,
-          borderColor: isDark ? '#1e293b' : '#ffffff' }]
+        datasets: [{ data: byPerson, backgroundColor: colors, borderWidth: 3, borderRadius: 8,
+          borderColor: cardBg }]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false, cutout: '62%',
         plugins: {
-          legend: { position: 'right', labels: { color: textColor, font: { size: 12 }, padding: 12 } },
+          legend: { position: 'right', labels: { color: textColor, font: { size: 12 }, padding: 12, usePointStyle: true, pointStyle: 'rectRounded' } },
           tooltip: { callbacks: { label: ctx => ` ${ctx.label}: $${ctx.raw.toFixed(2)}` } }
         }
       }
@@ -2331,7 +2544,10 @@ function renderDashboardCharts() {
                     .reduce((s, e) => s + e.amount, 0);
     }),
     backgroundColor: colors[i],
-    borderRadius: 4,
+    borderRadius: 6,
+    borderSkipped: false,
+    borderWidth: 1.5,
+    borderColor: cardBg,
   }));
 
   const ctx2 = document.getElementById('chartByMonth');
@@ -2347,7 +2563,7 @@ function renderDashboardCharts() {
           y: { stacked: true, ticks: { color: textColor, callback: v => '$'+v }, grid: { color: gridColor } }
         },
         plugins: {
-          legend: { labels: { color: textColor, font: { size: 12 } } },
+          legend: { labels: { color: textColor, font: { size: 12 }, usePointStyle: true, pointStyle: 'rectRounded' } },
           tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toFixed(2)}` } }
         }
       }
@@ -2391,9 +2607,9 @@ function renderDashboardCharts() {
   if (prevLabelEl)  prevLabelEl.textContent = prevYear;
   if (trendYearEl)  trendYearEl.textContent = `(${selYear})`;
 
-  const trendColor    = '#10b981';
-  const trendFill     = isDark ? 'rgba(16,185,129,0.12)' : 'rgba(16,185,129,0.10)';
-  const prevLineColor = isDark ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.45)';
+  const trendColor    = css('--primary');
+  const trendFill     = css('--chart-fill');
+  const prevLineColor = css('--gray-400');
 
   const ctx3 = document.getElementById('chartTrend');
   if (ctx3) {
@@ -2406,7 +2622,7 @@ function renderDashboardCharts() {
         backgroundColor: trendFill,
         fill: true,
         tension: 0.4,
-        borderWidth: 2.5,
+        borderWidth: 3.5,
         pointRadius: 3,
         pointHoverRadius: 5,
         pointBackgroundColor: trendColor,
@@ -2678,7 +2894,7 @@ function renderChildren() {
   // Historical opening balance row — only show when not filtering by a specific year
   const ob = child.ob;
   const histRow = ob.total27pct > 0 && !filterYear ? `
-    <tr style="background:#f8fafc;border-top:2px solid var(--gray-200)">
+    <tr style="background:var(--gray-50);border-top:2px solid var(--gray-200)">
       <td style="font-size:12px;color:var(--gray-500)">thru 12/31/25</td>
       <td colspan="2" style="font-size:12px;color:var(--gray-500);font-style:italic">
         Historical import — 2020–2025 (Children's medical tracking spreadsheet)
@@ -3206,14 +3422,14 @@ function renderLPFSA() {
       <div class="lp-bar" role="img" aria-label="${fmt$(reimb)} reimbursed, ${fmt$(wait)} waiting, ${fmt$(left)} left to use">
         <span style="width:${w(reimb)};background:var(--success)"></span>
         <span style="width:${w(wait)};background:var(--warning)"></span>
-        <span style="width:${w(left)};background:#93c5fd"></span>
+        <span style="width:${w(left)};background:var(--lp-left)"></span>
       </div>
       <div class="lp-legend">
         <div><div class="k"><span class="dot" style="background:var(--success)"></span>Reimbursed to you</div>
           <div class="v">${fmt$(reimb)}</div><div class="s">${l.reimbursements.length} payout${l.reimbursements.length === 1 ? '' : 's'} from the FSA</div></div>
         <div><div class="k"><span class="dot" style="background:var(--warning)"></span>Waiting to be reimbursed</div>
           <div class="v ${l.pending > 0.005 ? 'amber' : ''}">${signed$(l.pending)}</div><div class="s">${l.pending < -0.005 ? 'Paid out more than claimed' : 'Claimed, not paid out yet'}</div></div>
-        <div><div class="k"><span class="dot" style="background:#93c5fd"></span>Left to use</div>
+        <div><div class="k"><span class="dot" style="background:var(--lp-left)"></span>Left to use</div>
           <div class="v ${urgency}">${signed$(l.remaining)}</div><div class="s">${l.remaining < -0.005 ? 'Claims exceed your election' : `Spend by 12/31/${year} — doesn't carry over`}</div></div>
       </div>
       <div class="sub" style="margin-top:10px">Claimed in ${year}: ${fmt$(l.claimedYear)} across ${l.expenseCount} expense${l.expenseCount === 1 ? '' : 's'}</div>`;
@@ -3363,8 +3579,8 @@ function showToast(msg, ms, isFollowUp) {
     t = document.createElement('div');
     t.id = 'toast';
     t.style.cssText = `
-      position:fixed; bottom:24px; right:24px; background:#1e2a3a; color:white;
-      padding:12px 20px; border-radius:8px; font-size:13.5px; z-index:9999;
+      position:fixed; bottom:24px; right:24px; background:var(--inverse-surface); color:var(--inverse-on-surface);
+      padding:14px 20px; border-radius:16px; font-size:14px; z-index:9999;
       box-shadow:0 4px 20px rgba(0,0,0,0.3); opacity:0; transition:opacity 0.25s;
       max-width:min(340px, calc(100vw - 48px)); pointer-events:none;
     `;
