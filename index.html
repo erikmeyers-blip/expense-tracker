@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -952,20 +952,136 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
+
+  /* ══════════ Material 3 Expressive, stage 2: navigation, sheets, charts ══════════ */
+  :root { --ease-emph: cubic-bezier(.05, .7, .1, 1); }
+
+  /* Desktop rail: Add button sits at the top as an extended FAB */
+  #sidebar .add-btn { margin: 6px 12px 10px; justify-content: flex-start; padding: 0 22px; gap: 10px; }
+  #sidebar .add-btn .licon svg { width: 20px; height: 20px; }
+
+  /* Phone-only pieces are hidden on larger screens */
+  #bottomNav, .fab { display: none; }
+
+  /* Dialogs: fade the scrim in; dialogs grow in on larger screens */
+  @keyframes scrimIn { from { opacity: 0; } }
+  @keyframes dialogIn { from { opacity: 0; transform: scale(.92) translateY(12px); } }
+  @keyframes sheetUp { from { transform: translateY(100%); } }
+  .modal-bg.open { animation: scrimIn .2s var(--ease); }
+  @media (min-width: 701px) { .modal-bg.open .modal { animation: dialogIn .4s var(--spring) both; } }
+
+  /* Charts */
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .year-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .year-chips button {
+    height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--gray-300); background: transparent;
+    color: var(--gray-700); font: 600 13px var(--font); cursor: pointer;
+    transition: border-radius .4s var(--spring-fast), background .2s var(--ease), color .2s var(--ease);
+  }
+  .year-chips button:hover { background: var(--gray-50); }
+  .year-chips button[aria-pressed="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); border-color: transparent; border-radius: 16px; }
+  .more-charts { margin-bottom: 20px; }
+  .more-charts > summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px;
+    border-radius: 24px; background: var(--card-bg); color: var(--primary); font-weight: 650; font-size: 14px;
+    transition: border-radius .4s var(--spring-fast), background .2s;
+  }
+  .more-charts > summary::-webkit-details-marker { display: none; }
+  .more-charts > summary:hover { background: var(--gray-50); }
+  .more-charts > summary:active { border-radius: 12px; }
+  .more-charts .chev svg { transition: transform .35s var(--spring-fast); }
+  .more-charts[open] .chev svg { transform: rotate(180deg); }
+  .more-charts[open] > summary { margin-bottom: 14px; }
+  .more-charts[open] > .two-col { animation: dialogIn .4s var(--spring) both; }
+
+  /* Tablet: slim rail with icons and short labels */
+  @media (min-width: 701px) and (max-width: 1000px) {
+    :root { --sidebar-width: 92px; }
+    #sidebar { width: 92px; }
+    #sidebar .logo { padding: 16px 0 8px; justify-content: center; }
+    #sidebar .logo h2, #sidebar .sidebar-section { display: none; }
+    #sidebar nav { padding-top: 4px; }
+    #sidebar nav a {
+      flex-direction: column; justify-content: center; gap: 4px; margin: 4px 10px; padding: 8px 0; min-height: 60px;
+      border-radius: 18px; font-size: 0;
+    }
+    #sidebar nav a::after { content: attr(data-short); content: attr(data-short) / ""; font-size: 11.5px; font-weight: 650; } /* short label is visual only; screen readers read the full link text */
+    #sidebar nav a .icon { width: auto; }
+    #sidebar nav a .licon svg { width: 20px; height: 20px; }
+    #sidebar .add-btn { width: 56px; height: 56px; min-height: 56px; margin: 6px auto 12px; padding: 0; justify-content: center; font-size: 0; border-radius: 16px; }
+    #sidebar .add-btn .licon svg { width: 24px; height: 24px; }
+    #sidebar .sync-status { font-size: 0; justify-content: center; padding: 8px 0 18px; }
+    #sidebar .sync-status .licon svg { width: 20px; height: 20px; }
+  }
+
+  /* Phone: bottom bar, floating Add button, bottom sheets */
+  @media (max-width: 700px) {
+    .mobile-topbar { padding: 0 6px 0 16px; gap: 2px; }
+    #main { padding-bottom: 180px; }
+    /* The bottom bar replaces the side drawer on phones; keep the drawer out of the tab order too */
+    #sidebar, #sidebarOverlay { display: none !important; }
+
+    #bottomNav {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+      padding: 12px 4px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--sidebar-bg);
+    }
+    #bottomNav button {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0;
+      background: none; border: none; font: 600 12px var(--font); color: var(--gray-600); cursor: pointer;
+    }
+    #bottomNav .pill { width: 56px; height: 32px; border-radius: 16px; display: grid; place-items: center;
+      transition: background .25s var(--ease), width .45s var(--spring-fast); }
+    #bottomNav button:active .pill { width: 48px; }
+    #bottomNav button[aria-current="page"] { color: var(--gray-900); font-weight: 700; }
+    #bottomNav button[aria-current="page"] .pill { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); width: 64px; }
+    #bottomNav .licon svg { width: 22px; height: 22px; }
+
+    .fab {
+      display: inline-flex; position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 140;
+      height: 56px; padding: 0 20px 0 16px; gap: 8px; align-items: center; border: none; border-radius: 16px;
+      background: var(--primary); color: var(--on-primary); font: 680 15px var(--font); cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      transition: padding .45s var(--spring-fast), border-radius .45s var(--spring-fast), transform .25s var(--spring-fast);
+    }
+    .fab .licon svg { width: 24px; height: 24px; }
+    .fab .fab-label { max-width: 140px; overflow: hidden; white-space: nowrap; transition: max-width .45s var(--spring-fast), opacity .2s; }
+    .fab.compact { padding: 0 16px; }
+    .fab.compact .fab-label { max-width: 0; opacity: 0; }
+    .fab:active { transform: scale(.94); border-radius: 28px; }
+
+    #toast { left: 16px !important; right: 16px !important; bottom: calc(164px + env(safe-area-inset-bottom, 0px)) !important; max-width: none !important; }
+
+    .modal-bg { align-items: flex-end; padding: 0; }
+    .modal { max-width: none; max-height: 92vh; border-radius: 28px 28px 0 0; padding-top: 26px; }
+    .modal::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--gray-300); margin: -12px auto 14px; }
+    .modal-bg.open .modal { animation: sheetUp .45s var(--ease-emph) both; }
+    .modal .modal-footer { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+    .chart-head { align-items: flex-start; }
+    .more-charts > summary { width: 100%; }
+  }
 </style>
 </head>
 <body>
 
 <!-- Mobile top bar (visible only on small screens) -->
 <div class="mobile-topbar">
-  <button class="hamburger" onclick="toggleSidebar()"><i data-lucide="menu" class="licon" style="width:20px;height:20px"></i></button>
   <button class="title-wrap" onclick="onSyncTap()" aria-label="Save status">
     <span class="title">Medical Expense Tracker</span>
     <span id="mobSync" aria-live="polite"></span>
   </button>
-  <button class="mob-theme-btn" onclick="toggleTheme()" id="mobThemeBtn"><i data-lucide="moon" class="licon" style="width:18px;height:18px"></i></button>
+  <button class="mob-theme-btn" onclick="toggleTheme()" id="mobThemeBtn" aria-label="Light or dark mode"><i data-lucide="moon" class="licon" style="width:18px;height:18px"></i></button>
+  <button class="mob-theme-btn" onclick="openSettings()" aria-label="Google Sheet settings"><i data-lucide="settings" class="licon" style="width:18px;height:18px"></i></button>
 </div>
 <div id="sidebarOverlay" onclick="closeSidebar()"></div>
+<nav id="bottomNav" aria-label="Pages">
+  <button type="button" data-page="dashboard" aria-current="page" onclick="showPage('dashboard')"><span class="pill"><i data-lucide="layout-dashboard" class="licon" style="width:22px;height:22px"></i></span>Home</button>
+  <button type="button" data-page="hsa" aria-current="false" onclick="showPage('hsa')"><span class="pill"><i data-lucide="landmark" class="licon" style="width:22px;height:22px"></i></span>HSA</button>
+  <button type="button" data-page="children" aria-current="false" onclick="showPage('children')"><span class="pill"><i data-lucide="users" class="licon" style="width:22px;height:22px"></i></span>Children</button>
+  <button type="button" data-page="payments" aria-current="false" onclick="showPage('payments')"><span class="pill"><i data-lucide="credit-card" class="licon" style="width:22px;height:22px"></i></span>Payments</button>
+  <button type="button" data-page="lpfsa" aria-current="false" onclick="showPage('lpfsa')"><span class="pill"><i data-lucide="glasses" class="licon" style="width:22px;height:22px"></i></span>LPFSA</button>
+</nav>
+<button type="button" class="fab" id="fab" onclick="openAddExpense()" aria-label="Add expense"><i data-lucide="plus" class="licon" style="width:24px;height:24px"></i><span class="fab-label">Add expense</span></button>
 
 <!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
 <div id="sidebar">
@@ -975,28 +1091,31 @@
     </div>
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle light/dark mode"><i data-lucide="moon" class="licon" style="width:18px;height:18px"></i></button>
   </div>
+  <button class="add-btn" onclick="openAddExpense()" aria-label="Add expense">
+    <i data-lucide="plus" class="licon" style="width:20px;height:20px"></i> Add Expense
+  </button>
   <nav>
     <div class="sidebar-section">Overview</div>
-    <a href="#" onclick="showPage('dashboard');return false" id="nav-dashboard" class="active">
+    <a href="#" onclick="showPage('dashboard');return false" id="nav-dashboard" data-short="Home" class="active">
       <span class="icon"><i data-lucide="layout-dashboard" class="licon" style="width:16px;height:16px"></i></span> Dashboard
     </a>
 
     <div class="sidebar-section">Tracking</div>
-    <a href="#" onclick="showPage('hsa');return false" id="nav-hsa">
+    <a href="#" onclick="showPage('hsa');return false" id="nav-hsa" data-short="HSA">
       <span class="icon"><i data-lucide="landmark" class="licon" style="width:16px;height:16px"></i></span> HSA Tracker
     </a>
-    <a href="#" onclick="showPage('children');return false" id="nav-children">
+    <a href="#" onclick="showPage('children');return false" id="nav-children" data-short="Children">
       <span class="icon"><i data-lucide="users" class="licon" style="width:16px;height:16px"></i></span> Children's Expenses
     </a>
-    <a href="#" onclick="showPage('payments');return false" id="nav-payments">
+    <a href="#" onclick="showPage('payments');return false" id="nav-payments" data-short="Payments">
       <span class="icon"><i data-lucide="credit-card" class="licon" style="width:16px;height:16px"></i></span> Payment Calculator
     </a>
-    <a href="#" onclick="showPage('lpfsa');return false" id="nav-lpfsa">
+    <a href="#" onclick="showPage('lpfsa');return false" id="nav-lpfsa" data-short="LPFSA">
       <span class="icon"><i data-lucide="glasses" class="licon" style="width:16px;height:16px"></i></span> <span class="lpfsa-label">LPFSA 2027</span>
     </a>
 
     <div class="sidebar-section">Settings</div>
-    <a href="#" onclick="openSettings();return false" id="nav-settings">
+    <a href="#" onclick="openSettings();return false" id="nav-settings" data-short="Sheet">
       <span class="icon"><i data-lucide="sheet" class="licon" style="width:16px;height:16px"></i></span> Google Sheet
     </a>
   </nav>
@@ -1005,9 +1124,6 @@
     <i data-lucide="x" class="licon" style="width:14px;height:14px"></i> Close menu
   </button>
   <button class="sync-status" id="syncStatus" onclick="onSyncTap()" style="cursor:pointer" aria-live="polite"><i data-lucide="circle" class="licon" style="width:13px;height:13px"></i> Not signed in</button>
-  <button class="add-btn" onclick="openAddExpense()">
-    <i data-lucide="plus" class="licon" style="width:14px;height:14px"></i> Add Expense
-  </button>
 </div>
 
 <!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
@@ -1025,39 +1141,38 @@
 
     <div class="stats-grid" id="dashStats"></div>
 
-    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px">
-      <div class="filter-bar" style="margin:0">
-        <label style="font-weight:600;color:var(--gray-600)"><i data-lucide="calendar" class="licon" style="width:14px;height:14px"></i> Chart Year:</label>
-        <select id="dashFilterYear" onchange="renderDashboard()">
-          <option value="">All Years</option>
-        </select>
+    <select id="dashFilterYear" onchange="renderDashboard()" hidden aria-hidden="true"><option value="">All Years</option></select>
+
+    <div class="card chart-card">
+      <div class="chart-head">
+        <div class="card-title" style="margin:0"><i data-lucide="bar-chart-2" class="licon" style="width:15px;height:15px"></i> Monthly Spending <span style="font-size:11px;font-weight:400;color:var(--gray-500)">(current year)</span></div>
+        <div class="year-chips" id="dashYearChips" role="group" aria-label="Chart year"></div>
       </div>
+      <div class="chart-wrap"><canvas id="chartByMonth"></canvas></div>
     </div>
 
-    <div class="two-col" style="margin-bottom:0">
-      <div class="card chart-card">
-        <div class="card-title"><i data-lucide="pie-chart" class="licon" style="width:15px;height:15px"></i> Spending by Person <span style="font-size:11px;font-weight:400;color:var(--gray-500)">(current year)</span></div>
-        <div class="chart-wrap"><canvas id="chartByPerson"></canvas></div>
-      </div>
-      <div class="card chart-card">
-        <div class="card-title"><i data-lucide="bar-chart-2" class="licon" style="width:15px;height:15px"></i> Monthly Spending <span style="font-size:11px;font-weight:400;color:var(--gray-500)">(current year)</span></div>
-        <div class="chart-wrap"><canvas id="chartByMonth"></canvas></div>
-      </div>
-    </div>
-
-    <div class="card chart-card" style="margin-bottom:20px">
-      <div class="card-title" style="justify-content:space-between;align-items:center">
-        <div style="display:flex;align-items:center;gap:8px">
-          <i data-lucide="trending-up" class="licon" style="width:15px;height:15px"></i>
-          Cumulative Spending <span id="trendYearLabel" style="font-size:11px;font-weight:400;color:var(--gray-500)"></span>
+    <details class="more-charts" id="moreCharts">
+      <summary><i data-lucide="chevron-down" class="licon chev" style="width:18px;height:18px"></i> More charts: by person and compared to last year</summary>
+      <div class="two-col" style="margin-bottom:0">
+        <div class="card chart-card">
+          <div class="card-title"><i data-lucide="pie-chart" class="licon" style="width:15px;height:15px"></i> Spending by Person <span style="font-size:11px;font-weight:400;color:var(--gray-500)">(current year)</span></div>
+          <div class="chart-wrap"><canvas id="chartByPerson"></canvas></div>
         </div>
-        <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--gray-500)">
-          <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:3px;background:var(--primary);border-radius:2px"></span>This year</span>
-          <span id="trendPrevLegend" style="display:none;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:2px;background:var(--gray-300);border-radius:2px;border-top:2px dashed var(--gray-300)"></span><span id="trendPrevLabel">Prior year</span></span>
+        <div class="card chart-card">
+          <div class="card-title" style="justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <i data-lucide="trending-up" class="licon" style="width:15px;height:15px"></i>
+              Cumulative Spending <span id="trendYearLabel" style="font-size:11px;font-weight:400;color:var(--gray-500)"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--gray-500)">
+              <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:3px;background:var(--primary);border-radius:2px"></span>This year</span>
+              <span id="trendPrevLegend" style="display:none;align-items:center;gap:5px"><span style="display:inline-block;width:22px;height:2px;background:var(--gray-300);border-radius:2px;border-top:2px dashed var(--gray-300)"></span><span id="trendPrevLabel">Prior year</span></span>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:230px"><canvas id="chartTrend"></canvas></div>
         </div>
       </div>
-      <div class="chart-wrap" style="height:230px"><canvas id="chartTrend"></canvas></div>
-    </div>
+    </details>
 
     <div class="two-col">
       <div class="card">
@@ -2206,7 +2321,9 @@ function showPage(name) {
   document.querySelectorAll('#sidebar nav a').forEach(a => a.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.getElementById('nav-' + name).classList.add('active');
+  document.querySelectorAll('#bottomNav button').forEach(b => b.setAttribute('aria-current', b.dataset.page === name ? 'page' : 'false'));
   renderPage(name);
+  window.scrollTo(0, 0);
   closeSidebar(); // auto-close on mobile after nav
 }
 
@@ -2402,6 +2519,14 @@ function dashLPFSACard() {
     </div>`;
 }
 
+function renderYearChips() {
+  const sel = document.getElementById('dashFilterYear'), box = document.getElementById('dashYearChips');
+  if (!sel || !box) return;
+  box.innerHTML = [...sel.options].map(o =>
+    `<button type="button" aria-pressed="${o.value === sel.value}" data-v="${esc(o.value)}">${o.value ? esc(o.value) : 'All'}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { sel.value = b.dataset.v; renderDashboard(); });
+}
+
 function renderDashboard() {
   // Populate and apply dashboard year filter
   const curYearStr = String(new Date().getFullYear());
@@ -2414,6 +2539,7 @@ function renderDashboard() {
     if (!prevDY && chosenDY) dysel.value = chosenDY;
   }
   const dashYear = dysel?.value || '';
+  renderYearChips();
 
   const hsa = calcHSA();
   const child = calcChildren();
@@ -2514,8 +2640,9 @@ function renderDashboardCharts() {
   const colors   = people.map(p => css('--p-' + p.toLowerCase()));  // same color as the person's badge
   const byPerson = people.map(p => yearExp.filter(e => e.person === p).reduce((s,e) => s + e.amount, 0));
 
+  const moreOpen = !!document.getElementById('moreCharts')?.open;
   const ctx1 = document.getElementById('chartByPerson');
-  if (ctx1) {
+  if (ctx1 && moreOpen) {
     if (_chartByPerson) _chartByPerson.destroy();
     _chartByPerson = new Chart(ctx1, {
       type: 'doughnut',
@@ -2612,7 +2739,7 @@ function renderDashboardCharts() {
   const prevLineColor = css('--gray-400');
 
   const ctx3 = document.getElementById('chartTrend');
-  if (ctx3) {
+  if (ctx3 && moreOpen) {
     if (_chartTrend) _chartTrend.destroy();
     const trendDatasets = [
       {
@@ -3735,6 +3862,25 @@ function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarOverlay').classList.remove('active');
 }
+
+{
+  const mc = document.getElementById('moreCharts');
+  try { mc.open = localStorage.getItem('medTracker_moreCharts') === '1'; } catch (e) {}
+  mc.addEventListener('toggle', () => {
+    try { localStorage.setItem('medTracker_moreCharts', mc.open ? '1' : '0'); } catch (e) {}
+    if (mc.open) renderDashboardCharts();
+  });
+}
+{
+  const fab = document.getElementById('fab');
+  let lastY = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    fab.classList.toggle('compact', y > lastY && y > 80);   // shrink while scrolling down, grow back on the way up
+    lastY = y;
+  }, { passive: true });
+}
+window.addEventListener('load', () => { if (currentPage() === 'dashboard') renderDashboardCharts(); });
 
 renderDashboard();
 initIcons();
