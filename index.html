@@ -56,6 +56,7 @@
     --m3-surface-high: #dde4e3;
     --inverse-surface: #2b3231;
     --inverse-on-surface: #ecf2f1;
+    --inverse-primary: #80d5d4;
     --lp-left: #8fdedc;
     --chart-grid: rgba(22,29,29,0.08);
     --chart-fill: rgba(0,106,106,0.12);
@@ -113,6 +114,7 @@
     --m3-surface-high: #252b2b;
     --inverse-surface: #dde4e3;
     --inverse-on-surface: #2b3231;
+    --inverse-primary: #006a6a;
     --lp-left: #2c6766;
     --chart-grid: rgba(221,228,227,0.08);
     --chart-fill: rgba(128,213,212,0.14);
@@ -1060,6 +1062,33 @@
     .chart-head { align-items: flex-start; }
     .more-charts > summary { width: 100%; }
   }
+
+  /* ══════════ Material 3 Expressive, stage 3: undo and motion ══════════ */
+  #toast {
+    display: flex; align-items: center; gap: 4px 12px; opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(18px) scale(.96); transform-origin: bottom center;
+    transition: opacity .2s var(--ease), transform .45s var(--spring), visibility 0s linear .45s;
+  }
+  #toast.show { pointer-events: auto; opacity: 1; visibility: visible; transform: none; transition: opacity .2s var(--ease), transform .45s var(--spring), visibility 0s; }
+  #toast .toast-msg { flex: 1; min-width: 0; }
+  #toast .toast-undo {
+    pointer-events: auto; flex: none; margin: -8px -10px -8px 0; min-height: 40px; padding: 0 14px; border: none; border-radius: 20px;
+    background: transparent; color: var(--inverse-primary); font: 700 14px var(--font); cursor: pointer;
+    transition: background .15s var(--ease), border-radius .35s var(--spring-fast);
+  }
+  #toast .toast-undo:hover, #toast .toast-undo:focus-visible { background: color-mix(in srgb, var(--inverse-primary) 16%, transparent); }
+  #toast .toast-undo:active { border-radius: 10px; }
+  #toast .toast-undo[hidden] { display: none; }
+
+  /* Pages rise in when you switch to them */
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
+  .page.active { animation: pageIn .4s var(--ease-emph) both; }
+  /* On first load the Dashboard cards settle in one after another */
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  body.intro #dashStats .stat-card { animation: cardIn .5s var(--spring) both; }
+  body.intro #dashStats .stat-card:nth-child(2) { animation-delay: .04s; }
+  body.intro #dashStats .stat-card:nth-child(3) { animation-delay: .08s; }
+  body.intro #dashStats .stat-card:nth-child(4) { animation-delay: .12s; }
 </style>
 </head>
 <body>
@@ -1736,6 +1765,21 @@ function applyOp(data, op) {
   }
 }
 
+// The change that puts things back the way they were before `op`.
+function inverseOp(data, op) {
+  if (op.kind === 'upsert' || op.kind === 'delete') {
+    const id = op.kind === 'upsert' ? op.record.id : op.id;
+    const prev = (data[op.table] || []).find(x => x.id === id);
+    if (prev) return { kind: 'upsert', table: op.table, record: { ...prev } };
+    return op.kind === 'upsert' ? { kind: 'delete', table: op.table, id } : null;
+  }
+  if (op.kind === 'setting') {
+    const prev = data.settings[op.key];
+    return { kind: 'setting', key: op.key, value: prev === undefined ? '' : prev };
+  }
+  return null;
+}
+
 function buildView() {
   const view = JSON.parse(JSON.stringify(SHEET_DATA));
   PENDING.forEach(op => applyOp(view, op));
@@ -1750,8 +1794,10 @@ function numOr(v, d) { const n = parseFloat(v); return isNaN(n) ? d : n; }
 // Every change in the app goes through here: applied locally at once,
 // then written to the sheet.
 let saveNotice = false;   // a save is in flight; tell the user how it ended
+let nextUndo = null;      // reverses the latest change; handed to the toast that announces it
 function commit(op) {
   saveNotice = true; toastBase = '';
+  nextUndo = inverseOp(DATA, op);
   PENDING.push(op);
   persistLocal();
   DATA = buildView();
@@ -3698,9 +3744,12 @@ document.querySelectorAll('.modal-bg').forEach(bg => {
 //  TOAST NOTIFICATIONS
 // ═══════════════════════════════════════════════════════════
 
-let toastBase = '', toastTimer = null;
+let toastBase = '', toastTimer = null, toastUndo = null, toastMs = 3000;
 function showToast(msg, ms, isFollowUp) {
-  if (!isFollowUp) { toastBase = msg; if (saveNotice) msg += ' · saving…'; }
+  if (!isFollowUp) {
+    toastBase = msg; if (saveNotice) msg += ' · saving…';
+    toastUndo = nextUndo; nextUndo = null;   // only the change this toast announces can be undone
+  }
   let t = document.getElementById('toast');
   if (!t) {
     t = document.createElement('div');
@@ -3708,17 +3757,45 @@ function showToast(msg, ms, isFollowUp) {
     t.style.cssText = `
       position:fixed; bottom:24px; right:24px; background:var(--inverse-surface); color:var(--inverse-on-surface);
       padding:14px 20px; border-radius:16px; font-size:14px; z-index:9999;
-      box-shadow:0 4px 20px rgba(0,0,0,0.3); opacity:0; transition:opacity 0.25s;
-      max-width:min(340px, calc(100vw - 48px)); pointer-events:none;
+      box-shadow:0 4px 20px rgba(0,0,0,0.3); max-width:min(420px, calc(100vw - 48px));
     `;
-    t.setAttribute('role', 'status');
-    t.setAttribute('aria-live', 'polite');
+    t.innerHTML = '<span class="toast-msg" role="status" aria-live="polite"></span><button type="button" class="toast-undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)" hidden>Undo</button>';
+    t.querySelector('.toast-undo').onclick = undoLast;
+    // Keep it up while the pointer or keyboard is on it
+    const hold = () => clearTimeout(toastTimer);
+    const release = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500); };
+    t.addEventListener('mouseenter', hold); t.addEventListener('mouseleave', release);
+    t.addEventListener('focusin', hold); t.addEventListener('focusout', release);
     document.body.appendChild(t);
   }
-  t.textContent = msg;
-  t.style.opacity = '1';
+  t.querySelector('.toast-msg').textContent = msg;
+  t.querySelector('.toast-undo').hidden = !toastUndo;
+  t.classList.add('show');
+  toastMs = Math.max(ms || 3000, toastUndo ? 6000 : 0);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.style.opacity = '0'; }, ms || 3000);
+  toastTimer = setTimeout(hideToast, toastMs);
+}
+function hideToast() {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  if (t.contains(document.activeElement)) document.activeElement.blur();
+  t.classList.remove('show');
+  toastUndo = null;
+}
+// Ctrl+Z (Cmd+Z on a Mac) undoes while the notification offers it, unless you're typing in a field
+document.addEventListener('keydown', e => {
+  if (!toastUndo || e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault();
+  undoLast();
+});
+function undoLast() {
+  const op = toastUndo;
+  if (!op) return;
+  toastUndo = null;
+  commit(op);
+  nextUndo = null;   // an undo can't itself be undone
+  showToast('Undone');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -3881,6 +3958,8 @@ function closeSidebar() {
   }, { passive: true });
 }
 window.addEventListener('load', () => { if (currentPage() === 'dashboard') renderDashboardCharts(); });
+document.body.classList.add('intro');                       // first-load card animation only,
+setTimeout(() => document.body.classList.remove('intro'), 1200);   // not on every re-render
 
 renderDashboard();
 initIcons();

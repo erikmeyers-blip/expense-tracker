@@ -13,6 +13,7 @@ const NAMES = [
   'lpfsaCurrentYear', 'isLPFSAEligibleCategory', 'calcLPFSA', 'calcChildren',
   'nextCheckAmount', 'nextPaymentDate', 'outstandingShares', 'convertImport',
   'signed$', 'fmt$', 'isoLocal', 'fmtDate', 'safeText', 'lpfsaWarning',
+  'applyOp', 'inverseOp',
 ];
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
