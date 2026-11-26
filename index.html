@@ -1639,10 +1639,14 @@ function isoDate(v) {
     return d.toISOString().slice(0, 10);
   }
   const s = str(v);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  // Only real calendar dates count; "13/45/2026" or "2026-02-30" come back blank.
+  const real = (y, mo, d) => { const t = new Date(Date.UTC(+y, +mo - 1, +d)); return t.getUTCFullYear() === +y && t.getUTCMonth() === +mo - 1 && t.getUTCDate() === +d; };
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return real(iso[1], iso[2], iso[3]) ? s : '';
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
   if (m) {
     const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    if (!real(y, m[1], m[2])) return '';
     return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
   }
   return '';
