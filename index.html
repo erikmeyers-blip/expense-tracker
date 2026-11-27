@@ -1089,6 +1089,11 @@
   body.intro #dashStats .stat-card:nth-child(2) { animation-delay: .04s; }
   body.intro #dashStats .stat-card:nth-child(3) { animation-delay: .08s; }
   body.intro #dashStats .stat-card:nth-child(4) { animation-delay: .12s; }
+
+  /* Links take the theme color (the browser's default blue is unreadable in dark mode) */
+  a { color: var(--primary); text-underline-offset: 2px; }
+  .calc-value a { font-weight: 650; text-decoration: none; }
+  .calc-value a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
